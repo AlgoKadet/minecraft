@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Майнкрафт Змейка</title>
+    <style>
+        :root {
+            --dirt-dark: #5d4037;
+            --dirt-light: #8d6e63;
+            --grass-dark: #388e3c;
+            --grass-light: #4caf50;
+            --stone-dark: #616161;
+            --stone-light: #9e9e9e;
+            --water-dark: #1976d2;
+            --water-light: #2196f3;
+            --text-color: #fff;
+            --button-color: #5d4037;
+            --button-border: #8d6e63;
+            --overlay-color: rgba(0, 0, 0, 0.85);
+            --emerald-color: #00c853;
+            --diamond-color: #00b0ff;
+            --gold-color: #ffd600;
+            --iron-color: #9e9e9e;
+            --coal-color: #424242;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            image-rendering: pixelated;
+        }
+
+        body {
+            font-family: 'Press Start 2P', cursive, Arial, sans-serif;
+            background: linear-gradient(to bottom, #1a237e, #0d47a1);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+            overflow-x: hidden;
+        }
+
+        .minecraft-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)),
+                url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h100v100H0z' fill='%231a237e'/%3E%3Cpath d='M0 0l100 100m0-100L0 100' stroke='%230d47a1' stroke-width='2'/%3E%3C/svg%3E");
+            z-index: -1;
+        }
+
+        header {
+            margin-bottom: 20px;
+            text-align: center;
+            width: 100%;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 4px solid var(--button-border);
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            margin-bottom: 15px;
+            font-size: 2.2rem;
+            color: #ffd600;
+            text-shadow: 3px 3px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+        }
+
+        .scores {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        #score, #high-score, #coins {
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 2px solid var(--button-border);
+        }
+
+        .coin-icon {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            background-color: var(--emerald-color);
+            border-radius: 50%;
+            margin-right: 8px;
+            box-shadow: 0 0 5px var(--emerald-color);
+        }
+
+        main {
+            position: relative;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        #game-container {
+            position: relative;
+            border: 8px solid var(--stone-dark);
+            border-radius: 4px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.7);
+            overflow: hidden;
+        }
+
+        #game {
+            display: block;
+            background: linear-gradient(45deg, var(--grass-dark), var(--grass-light));
+        }
+
+        .shop-button {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--button-color);
+            color: var(--text-color);
+            border: 3px solid var(--button-border);
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            z-index: 10;
+            transition: all 0.2s;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        .shop-button:hover {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        .shop-button:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        .shop {
+            background: linear-gradient(to bottom, var(--stone-dark), var(--stone-light));
+            border: 6px solid var(--stone-dark);
+            border-radius: 8px;
+            padding: 15px;
+            width: 300px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.7);
+            display: none;
+        }
+
+        .shop.visible {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        .shop h2 {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #ffd600;
+            text-shadow: 2px 2px 0 #000;
+            font-size: 1.2rem;
+        }
+
+        .shop-items {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .shop-item {
+            background: linear-gradient(to bottom, var(--dirt-light), var(--dirt-dark));
+            border: 3px solid var(--button-border);
+            border-radius: 6px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        .shop-item:hover {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        .shop-item:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        .shop-item.equipped {
+            outline: 3px solid #4CAF50;
+            box-shadow: 0 0 10px #4CAF50;
+        }
+
+        .item-preview {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            filter: drop-shadow(2px 2px 0 #000);
+        }
+
+        .item-price {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 5px;
+            font-size: 0.8rem;
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--overlay-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            z-index: 20;
+        }
+
+        .overlay h2 {
+            font-size: 2.5rem;
+            color: #ffd600;
+            text-shadow: 3px 3px 0 #000;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        nav {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        .row {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+        }
+
+        button {
+            background: linear-gradient(to bottom, var(--button-color), #4e342e);
+            color: var(--text-color);
+            border: 3px solid var(--button-border);
+            border-radius: 8px;
+            padding: 12px 18px;
+            margin: 5px;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1rem;
+            cursor: pointer;
+            min-width: 70px;
+            min-height: 60px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3);
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        button:hover {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        button:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        button:focus {
+            outline: 2px solid white;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        footer {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 0.8rem;
+            opacity: 0.9;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 6px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        /* Анимации */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 0.5s infinite;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 900px) {
+            main {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .shop {
+                width: 100%;
+                max-width: 400px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .scores {
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+            }
+            
+            button {
+                min-width: 60px;
+                min-height: 50px;
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .shop-items {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Стиль для блоков Майнкрафта */
+        .block {
+            position: absolute;
+            image-rendering: pixelated;
+        }
+
+        .dirt-block {
+            background: linear-gradient(45deg, var(--dirt-dark), var(--dirt-light));
+            border: 2px solid #5d4037;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .grass-block {
+            background: linear-gradient(45deg, var(--grass-dark), var(--grass-light));
+            border: 2px solid #388e3c;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .stone-block {
+            background: linear-gradient(45deg, var(--stone-dark), var(--stone-light));
+            border: 2px solid #616161;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="minecraft-bg"></div>
+    
+    <header>
+        <h1>Майнкрафт Змейка</h1>
+        <div class="scores">
+            <div id="score">Счёт: 0</div>
+            <div id="coins"><span class="coin-icon"></span> Изумруды: 0</div>
+            <div id="high-score" aria-live="polite">Рекорд: 0</div>
+        </div>
+    </header>
+
+    <main>
+        <div id="game-container">
+            <canvas id="game" width="400" height="400"></canvas>
+            <button class="shop-button" id="shop-btn">Магазин</button>
+            
+            <div id="pause-overlay" class="overlay hidden">
+                <h2>ПАУЗА</h2>
+                <button id="pause-resume-btn">Продолжить</button>
+            </div>
+            
+            <div id="game-over-overlay" class="overlay hidden">
+                <h2>ВЫ ПРОИГРАЛИ!</h2>
+                <div id="final-coins">Заработано изумрудов: 0</div>
+                <button id="restart-btn">Рестарт</button>
+            </div>
+        </div>
+        
+        <div class="shop" id="shop">
+            <h2>МАГАЗИН СКИНОВ</h2>
+            <div class="shop-items">
+                <div class="shop-item" data-item="default" data-price="0">
+                    <div class="item-preview">🐍</div>
+                    <div>Зелёный</div>
+                    <div class="item-price">Бесплатно</div>
+                </div>
+                <div class="shop-item" data-item="creeper" data-price="10">
+                    <div class="item-preview">💥</div>
+                    <div>Крипер</div>
+                    <div class="item-price"><span class="coin-icon"></span> 10</div>
+                </div>
+                <div class="shop-item" data-item="diamond" data-price="20">
+                    <div class="item-preview">💎</div>
+                    <div>Алмазный</div>
+                    <div class="item-price"><span class="coin-icon"></span> 20</div>
+                </div>
+                <div class="shop-item" data-item="emerald" data-price="30">
+                    <div class="item-preview">🔶</div>
+                    <div>Изумрудный</div>
+                    <div class="item-price"><span class="coin-icon"></span> 30</div>
+                </div>
+                <div class="shop-item" data-item="gold" data-price="40">
+                    <div class="item-preview">🟨</div>
+                    <div>Золотой</div>
+                    <div class="item-price"><span class="coin-icon"></span> 40</div>
+                </div>
+                <div class="shop-item" data-item="nether" data-price="50">
+                    <div class="item-preview">🔥</div>
+                    <div>Незер</div>
+                    <div class="item-price"><span class="coin-icon"></span> 50</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <nav>
+        <div class="action-buttons">
+            <button id="start-pause-btn">Старт/Пауза</button>
+            <button id="mobile-restart-btn">Рестарт</button>
+        </div>
+        
+        <div class="controls">
+            <div class="row">
+                <button id="up-btn">↑</button>
+            </div>
+            <div class="row">
+                <button id="left-btn">←</button>
+                <button id="right-btn">→</button>
+            </div>
+            <div class="row">
+                <button id="down-btn">↓</button>
+            </div>
+        </div>
+    </nav>
+
+    <footer>
+        Управление: WASD/Стрелки, Пробел - пауза, R - рестарт
+    </footer>
+
+    <script>
+        // Константы игры
+        const GRID_SIZE = 20; // Размер сетки (количество клеток)
+        const INITIAL_SPEED = 150; // Начальная скорость (мс)
+        const SPEED_INCREMENT = 2; // Увеличение скорости за каждое очко
+        const MIN_SPEED = 50; // Минимальная скорость
+        const SPECIAL_FOOD_CHANCE = 0.25; // Вероятность появления особой еды
+
+        // Элементы DOM
+        const canvas = document.getElementById('game');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        const highScoreElement = document.getElementById('high-score');
+        const coinsElement = document.getElementById('coins');
+        const finalCoinsElement = document.getElementById('final-coins');
+        const pauseOverlay = document.getElementById('pause-overlay');
+        const gameOverOverlay = document.getElementById('game-over-overlay');
+        const startPauseBtn = document.getElementById('start-pause-btn');
+        const pauseResumeBtn = document.getElementById('pause-resume-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const mobileRestartBtn = document.getElementById('mobile-restart-btn');
+        const upBtn = document.getElementById('up-btn');
+        const downBtn = document.getElementById('down-btn');
+        const leftBtn = document.getElementById('left-btn');
+        const rightBtn = document.getElementById('right-btn');
+        const shopBtn = document.getElementById('shop-btn');
+        const shop = document.getElementById('shop');
+        const shopItems = document.querySelectorAll('.shop-item');
+
+        // Переменные игры
+        let cellSize; // Размер одной клетки
+        let snake = []; // Массив сегментов змейки
+        let food = { x: 0, y: 0, type: 'apple' }; // Позиция и тип еды
+        let direction = 'right'; // Текущее направление
+        let nextDirection = 'right'; // Следующее направление
+        let score = 0; // Текущий счёт
+        let coins = 0; // Количество монет
+        let highScore = 0; // Рекорд
+        let gameInterval = null; // Идентификатор интервала игры
+        let isPaused = false; // Флаг паузы
+        let isGameOver = false; // Флаг завершения игры
+        let speed = INITIAL_SPEED; // Текущая скорость
+        let currentSkin = 'default'; // Текущая одежда змейки
+
+        // Цвета для разных видов еды и скинов
+        const foodTypes = {
+            'apple': { color: '#f44336', value: 1, coins: 1, text: '🍎' },
+            'carrot': { color: '#ff9800', value: 2, coins: 2, text: '🥕' },
+            'steak': { color: '#795548', value: 3, coins: 3, text: '🍖' },
+            'diamond': { color: '#00b0ff', value: 5, coins: 5, text: '💎' },
+            'emerald': { color: '#00c853', value: 7, coins: 10, text: '🔶' }
+        };
+
+        const skinColors = {
+            'default': '#4CAF50',
+            'creeper': '#00ff00',
+            'diamond': '#00b0ff',
+            'emerald': '#00c853',
+            'gold': '#ffd600',
+            'nether': '#ff3d00'
+        };
+
+        // Инициализация игры
+        function initGame() {
+            // Загрузка рекорда и монет из localStorage
+            highScore = parseInt(localStorage.getItem('mcSnakeHighScore')) || 0;
+            coins = parseInt(localStorage.getItem('mcSnakeCoins')) || 0;
+            currentSkin = localStorage.getItem('mcSnakeSkin') || 'default';
+            
+            highScoreElement.textContent = `Рекорд: ${highScore}`;
+            coinsElement.innerHTML = `<span class="coin-icon"></span> Изумруды: ${coins}`;
+            
+            // Рассчитываем размер клетки в зависимости от размера canvas
+            cellSize = Math.min(canvas.width, canvas.height) / GRID_SIZE;
+            
+            // Сброс состояния игры
+            resetGame();
+            
+            // Обработчики событий клавиатуры
+            document.addEventListener('keydown', handleKeyDown);
+            
+            // Обработчики событий кнопок
+            startPauseBtn.addEventListener('click', togglePause);
+            pauseResumeBtn.addEventListener('click', togglePause);
+            restartBtn.addEventListener('click', resetGame);
+            mobileRestartBtn.addEventListener('click', resetGame);
+            shopBtn.addEventListener('click', toggleShop);
+            
+            // Обработчики событий кнопок управления
+            upBtn.addEventListener('click', () => changeDirection('up'));
+            downBtn.addEventListener('click', () => changeDirection('down'));
+            leftBtn.addEventListener('click', () => changeDirection('left'));
+            rightBtn.addEventListener('click', () => changeDirection('right'));
+            
+            // Обработчики для магазина
+            shopItems.forEach(item => {
+                item.addEventListener('click', handleShopItemClick);
+                
+                // Помечаем купленные и надетые предметы
+                const itemName = item.dataset.item;
+                const itemPrice = parseInt(item.dataset.price);
+                
+                if (itemName === currentSkin) {
+                    item.classList.add('equipped');
+                }
+            });
+            
+            // Первоначальная отрисовка
+            draw();
+        }
+
+        // Сброс игры
+        function resetGame() {
+            // Остановка текущего интервала
+            if (gameInterval) {
+                clearInterval(gameInterval);
+                gameInterval = null;
+            }
+            
+            // Сброс состояния
+            snake = [{ x: 5, y: 10 }]; // Начальная позиция змейки
+            generateFood(); // Генерация еды
+            direction = 'right'; // Начальное направление
+            nextDirection = 'right';
+            score = 0; // Сброс счёта
+            speed = INITIAL_SPEED; // Сброс скорости
+            isPaused = false;
+            isGameOver = false;
+            
+            // Обновление счёта
+            scoreElement.textContent = `Счёт: ${score}`;
+            coinsElement.innerHTML = `<span class="coin-icon"></span> Изумруды: ${coins}`;
+            
+            // Скрытие оверлеев
+            pauseOverlay.classList.add('hidden');
+            gameOverOverlay.classList.add('hidden');
+            shop.classList.remove('visible');
+            
+            // Запуск игрового цикла
+            gameInterval = setInterval(gameLoop, speed);
+        }
+
+        // Генерация еды в случайной позиции
+        function generateFood() {
+            let newFood;
+            let isFoodOnSnake;
+            
+            // Генерируем еду, пока не найдём позицию, не занятую змейкой
+            do {
+                newFood = {
+                    x: Math.floor(Math.random() * GRID_SIZE),
+                    y: Math.floor(Math.random() * GRID_SIZE),
+                    type: getRandomFoodType()
+                };
+                
+                // Проверяем, не находится ли еда на змейке
+                isFoodOnSnake = snake.some(segment => 
+                    segment.x === newFood.x && segment.y === newFood.y
+                );
+            } while (isFoodOnSnake);
+            
+            food = newFood;
+        }
+
+        // Получение случайного типа еды
+        function getRandomFoodType() {
+            const rand = Math.random();
+            if (rand < 0.6) return 'apple';
+            if (rand < 0.8) return 'carrot';
+            if (rand < 0.9) return 'steak';
+            if (rand < 0.97) return 'diamond';
+            return 'emerald';
+        }
+
+        // Основной игровой цикл
+        function gameLoop() {
+            if (isPaused || isGameOver) return;
+            
+            // Обновление направления
+            direction = nextDirection;
+            
+            // Перемещение змейки
+            moveSnake();
+            
+            // Проверка столкновений
+            if (checkCollision()) {
+                gameOver();
+                return;
+            }
+            
+            // Проверка, съела ли змейка еду
+            checkFood();
+            
+            // Отрисовка игры
+            draw();
+        }
+
+        // Перемещение змейки
+        function moveSnake() {
+            // Создаём копию головы
+            const head = { ...snake[0] };
+            
+            // Перемещаем голову в зависимости от направления
+            switch (direction) {
+                case 'up': head.y--; break;
+                case 'down': head.y++; break;
+                case 'left': head.x--; break;
+                case 'right': head.x++; break;
+            }
+            
+            // Добавляем новую голову в начало массива
+            snake.unshift(head);
+            
+            // Если змейка не съела еду, удаляем хвост
+            if (!(head.x === food.x && head.y === food.y)) {
+                snake.pop();
+            }
+        }
+
+        // Проверка столкновений
+        function checkCollision() {
+            const head = snake[0];
+            
+            // Столкновение со стенами
+            if (
+                head.x < 0 || head.x >= GRID_SIZE ||
+                head.y < 0 || head.y >= GRID_SIZE
+            ) {
+                return true;
+            }
+            
+            // Столкновение с собой (начиная со второго сегмента)
+            for (let i = 1; i < snake.length; i++) {
+                if (head.x === snake[i].x && head.y === snake[i].y) {
+                    return true;
+                }
+            }
+            
+            return false;
+        }
+
+        // Проверка, съела ли змейка еду
+        function checkFood() {
+            const head = snake[0];
+            
+            if (head.x === food.x && head.y === food.y) {
+                // Увеличиваем счёт
+                const foodValue = foodTypes[food.type].value;
+                score += foodValue;
+                scoreElement.textContent = `Счёт: ${score}`;
+                
+                // Начисляем монеты за еду
+                const coinValue = foodTypes[food.type].coins;
+                coins += coinValue;
+                coinsElement.innerHTML = `<span class="coin-icon"></span> Изумруды: ${coins}`;
+                localStorage.setItem('mcSnakeCoins', coins);
+                
+                // Обновляем рекорд, если нужно
+                if (score > highScore) {
+                    highScore = score;
+                    highScoreElement.textContent = `Рекорд: ${highScore}`;
+                    localStorage.setItem('mcSnakeHighScore', highScore);
+                }
+                
+                // Увеличиваем скорость
+                if (speed > MIN_SPEED) {
+                    speed -= SPEED_INCREMENT;
+                    clearInterval(gameInterval);
+                    gameInterval = setInterval(gameLoop, speed);
+                }
+                
+                // Генерируем новую еду
+                generateFood();
+            }
+        }
+
+        // Обработка нажатия клавиш
+        function handleKeyDown(event) {
+            switch (event.key) {
+                case 'ArrowUp':
+                case 'w':
+                case 'W':
+                case 'ц':
+                case 'Ц':
+                    changeDirection('up');
+                    break;
+                case 'ArrowDown':
+                case 's':
+                case 'S':
+                case 'ы':
+                case 'Ы':
+                    changeDirection('down');
+                    break;
+                case 'ArrowLeft':
+                case 'a':
+                case 'A':
+                case 'ф':
+                case 'Ф':
+                    changeDirection('left');
+                    break;
+                case 'ArrowRight':
+                case 'd':
+                case 'D':
+                case 'в':
+                case 'В':
+                    changeDirection('right');
+                    break;
+                case ' ':
+                    togglePause();
+                    break;
+                case 'r':
+                case 'R':
+                case 'к':
+                case 'К':
+                    resetGame();
+                    break;
+                case 'm':
+                case 'M':
+                case 'ь':
+                case 'Ь':
+                    toggleShop();
+                    break;
+            }
+        }
+
+        // Изменение направления
+        function changeDirection(newDirection) {
+            // Предотвращаем разворот на 180 градусов
+            if (
+                (newDirection === 'up' && direction !== 'down') ||
+                (newDirection === 'down' && direction !== 'up') ||
+                (newDirection === 'left' && direction !== 'right') ||
+                (newDirection === 'right' && direction !== 'left')
+            ) {
+                nextDirection = newDirection;
+            }
+        }
+
+        // Переключение паузы
+        function togglePause() {
+            isPaused = !isPaused;
+            
+            if (isPaused) {
+                pauseOverlay.classList.remove('hidden');
+            } else {
+                pauseOverlay.classList.add('hidden');
+            }
+        }
+
+        // Переключение видимости магазина
+        function toggleShop() {
+            if (shop.classList.contains('visible')) {
+                shop.classList.remove('visible');
+            } else {
+                shop.classList.add('visible');
+            }
+        }
+
+        // Завершение игры
+        function gameOver() {
+            isGameOver = true;
+            finalCoinsElement.textContent = `Заработано изумрудов: ${coins}`;
+            gameOverOverlay.classList.remove('hidden');
+        }
+
+        // Обработка клика по предмету в магазине
+        function handleShopItemClick(event) {
+            const item = event.currentTarget;
+            const itemName = item.dataset.item;
+            const itemPrice = parseInt(item.dataset.price);
+            
+            // Если предмет уже надет
+            if (itemName === currentSkin) {
+                return;
+            }
+            
+            // Если предмет уже куплен или он бесплатный
+            if (itemPrice === 0 || parseInt(localStorage.getItem(`mcSnakeSkin_${itemName}`)) === 1) {
+                // Снимаем выделение со всех предметов
+                shopItems.forEach(i => i.classList.remove('equipped'));
+                
+                // Выделяем выбранный предмет
+                item.classList.add('equipped');
+                
+                // Меняем кожу
+                currentSkin = itemName;
+                localStorage.setItem('mcSnakeSkin', currentSkin);
+                return;
+            }
+            
+            // Если не хватает монет
+            if (coins < itemPrice) {
+                alert(`Недостаточно изумрудов! Нужно ${itemPrice}.`);
+                return;
+            }
+            
+            // Покупка предмета
+            if (confirm(`Купить этот скин за ${itemPrice} изумрудов?`)) {
+                coins -= itemPrice;
+                coinsElement.innerHTML = `<span class="coin-icon"></span> Изумруды: ${coins}`;
+                localStorage.setItem('mcSnakeCoins', coins);
+                localStorage.setItem(`mcSnakeSkin_${itemName}`, 1);
+                
+                // Снимаем выделение со всех предметов
+                shopItems.forEach(i => i.classList.remove('equipped'));
+                
+                // Выделяем выбранный предмет
+                item.classList.add('equipped');
+                
+                // Меняем кожу
+                currentSkin = itemName;
+                localStorage.setItem('mcSnakeSkin', currentSkin);
+            }
+        }
+
+        // Отрисовка игры
+        function draw() {
+            // Очистка canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Рисуем травяной фон
+            ctx.fillStyle = '#4CAF50';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Рисуем сетку (трава с темными линиями)
+            ctx.strokeStyle = '#388E3C';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= GRID_SIZE; i++) {
+                ctx.beginPath();
+                ctx.moveTo(i * cellSize, 0);
+                ctx.lineTo(i * cellSize, canvas.height);
+                ctx.stroke();
+                
+                ctx.beginPath();
+                ctx.moveTo(0, i * cellSize);
+                ctx.lineTo(canvas.width, i * cellSize);
+                ctx.stroke();
+            }
+            
+            // Отрисовка змейки в стиле Майнкрафт
+            snake.forEach((segment, index) => {
+                ctx.fillStyle = skinColors[currentSkin];
+                
+                // Рисуем блок для сегмента змейки
+                ctx.fillRect(
+                    segment.x * cellSize, 
+                    segment.y * cellSize, 
+                    cellSize, 
+                    cellSize
+                );
+                
+                // Добавляем обводку для создания эффекта "блока"
+                ctx.strokeStyle = '#000';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(
+                    segment.x * cellSize, 
+                    segment.y * cellSize, 
+                    cellSize, 
+                    cellSize
+                );
+                
+                // Для головы добавляем глаза
+                if (index === 0) {
+                    ctx.fillStyle = '#000';
+                    
+                    // Глаза в зависимости от направления
+                    if (direction === 'right') {
+                        ctx.fillRect(
+                            segment.x * cellSize + cellSize * 0.7, 
+                            segment.y * cellSize + cellSize * 0.2, 
+                            cellSize * 0.15, 
+                            cellSize * 0.15
+                        );
+                        ctx.fillRect(
+                            segment.x * cellSize + cellSize * 0.7, 
+                            segment.y * cellSize + cellSize * 0.6, 
+                            cellSize * 0.15, 
+                            cellSize * 0.15
+                        );
+                    } else if (direction === 'left') {
+                        ctx.fillRect(
+                            segment.x * cellSize + cellSize * 0.15, 
+                            segment.y * cellSize + cellSize * 0.2, 
+                            cellSize * 0.15, 
+                            cellSize * 0.15
+                        );
+                        ctx.fillRect(
+                            segment.x * cellSize + cellSize * 0.15, 
+                            segment.y * cellSize + cellSize * 0.6, 
+                            cellSize * 0.15, 
+                            cellSize * 0.15
+                        );
+                    } else if (direction === 'up') {
+                        ctx.fillRect(
+                            segment.x * cellSize + cellSize * 0.2, 
+                            segment.y * cellSize + cellSize * 0.15, 
+                            cellSize * 0.15, 
+                            cellSize * 0.15
+                        );
+                        ctx.fillRect(
+                            segment.x * cellSize + cellSize * 0.6, 
+                            segment.y * cellSize + cellSize * 0.15, 
+                            cellSize * 0.15, 
+                            cellSize * 0.15
+                        );
+                    } else if (direction === 'down') {
+                        ctx.fillRect(
+                            segment.x * cellSize + cellSize * 0.2, 
+                            segment.y * cellSize + cellSize * 0.7, 
+                            cellSize * 0.15, 
+                            cellSize * 0.15
+                        );
+                        ctx.fillRect(
+                            segment.x * cellSize + cellSize * 0.6, 
+                            segment.y * cellSize + cellSize * 0.7, 
+                            cellSize * 0.15, 
+                            cellSize * 0.15
+                        );
+                    }
+                }
+            });
+            
+            // Отрисовка еды в стиле Майнкрафт
+            ctx.font = `${cellSize * 0.8}px Arial`;
+            ctx.fillText(
+                foodTypes[food.type].text, 
+                food.x * cellSize + cellSize * 0.1, 
+                food.y * cellSize + cellSize * 0.8
+            );
+        }
+
+        // Запуск игры при загрузке страницы
+        window.addEventListener('load', initGame);
+    </script>
+</body>
+</html>
